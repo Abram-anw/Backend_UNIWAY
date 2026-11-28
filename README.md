@@ -20,3 +20,30 @@ flowchart TD
     Application --> Domain[UniWay.Domain\nentities, enums, business rules]
     Infrastructure --> Application
     Infrastructure --> Domain
+UniWay.Backend.sln
+├── UniWay.Domain/
+│   ├── Entities/{Identity, Academic, StudentAffairs, Admissions,
+│   │            Communication, Notifications, Content}/
+│   ├── Enums/
+│   └── Common/
+├── UniWay.Application/
+│   ├── Features/{Authentication, Users, Students, Doctors, StudentAffairs,
+│   │            Admissions, Academic, Communication, Notifications,
+│   │            Announcements, FAQs, MilitaryEducation, Departments, Settings}/
+│   └── Common/{Interfaces, Exceptions, Models, Behaviors}/
+├── UniWay.Infrastructure/
+│   └── Persistence/{Context, Entities, Configurations, Repositories,
+│                    Migrations, Seed}/
+│   ├── Identity/
+│   ├── FileStorage/
+│   ├── Communication/
+│   └── Notifications/
+└── UniWay.WebApi/
+    ├── Controllers/
+    ├── Hubs/
+    ├── Middleware/
+    ├── Extensions/
+    ├── Contracts/
+    ├── Properties/launchSettings.json
+    ├── appsettings.json
+    └── Program.cs
