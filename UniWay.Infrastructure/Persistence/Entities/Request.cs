@@ -21,6 +21,8 @@ public partial class Request
 
     public string TrackingCode { get; set; } = null!;
 
+    public decimal? Price { get; set; }
+
     public virtual ICollection<RequestDocument> RequestDocuments { get; set; } = new List<RequestDocument>();
 
     public virtual ICollection<RequestReview> RequestReviews { get; set; } = new List<RequestReview>();

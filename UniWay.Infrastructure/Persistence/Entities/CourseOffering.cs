@@ -9,15 +9,7 @@ public partial class CourseOffering
 
     public string CourseId { get; set; } = null!;
 
-    public string DoctorUserId { get; set; } = null!;
-
-    public string Title { get; set; } = null!;
-
-    public string? Description { get; set; }
-
-    public string OfferingCode { get; set; } = null!;
-
-    public int? Capacity { get; set; }
+    public string? DoctorUserId { get; set; }
 
     public string? Term { get; set; }
 

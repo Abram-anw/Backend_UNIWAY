@@ -29,6 +29,9 @@ public partial class User
 
     public string? Gender { get; set; }
 
+    /// <summary>Disabled accounts cannot authenticate. Defaults to true for existing rows.</summary>
+    public bool IsActive { get; set; } = true;
+
     public virtual Admin? Admin { get; set; }
 
     public virtual ICollection<Announcement> Announcements { get; set; } = new List<Announcement>();

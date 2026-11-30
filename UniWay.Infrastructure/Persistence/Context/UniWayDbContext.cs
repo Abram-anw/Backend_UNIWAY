@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
+using UniWay.Domain.Entities.Identity;
 using UniWay.Infrastructure.Persistence.Entities;
 
 namespace UniWay.Infrastructure.Persistence.Context;
@@ -36,8 +37,6 @@ public partial class UniWayDbContext : DbContext
 
     public virtual DbSet<Enrollment> Enrollments { get; set; }
 
-    public virtual DbSet<EnrollmentGrade> EnrollmentGrades { get; set; }
-
     public virtual DbSet<FacultyStudent> FacultyStudents { get; set; }
 
     public virtual DbSet<Faqentry> Faqentries { get; set; }
@@ -65,6 +64,8 @@ public partial class UniWayDbContext : DbContext
     public virtual DbSet<StudentAffair> StudentAffairs { get; set; }
 
     public virtual DbSet<User> Users { get; set; }
+
+    public virtual DbSet<RefreshToken> RefreshTokens { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -196,15 +197,10 @@ public partial class UniWayDbContext : DbContext
 
             entity.HasIndex(e => e.DoctorUserId, "IX_CourseOfferings_DoctorUserID");
 
-            entity.HasIndex(e => e.OfferingCode, "UQ_CourseOfferings_OfferingCode").IsUnique();
-
             entity.Property(e => e.OfferingId).HasColumnName("OfferingID");
             entity.Property(e => e.CourseId).HasColumnName("CourseID");
-            entity.Property(e => e.Description).HasMaxLength(1000);
             entity.Property(e => e.DoctorUserId).HasColumnName("DoctorUserID");
-            entity.Property(e => e.OfferingCode).HasMaxLength(50);
             entity.Property(e => e.Term).HasMaxLength(50);
-            entity.Property(e => e.Title).HasMaxLength(250);
 
             entity.HasOne(d => d.Course).WithMany(p => p.CourseOfferings)
                 .HasForeignKey(d => d.CourseId)
@@ -213,6 +209,7 @@ public partial class UniWayDbContext : DbContext
 
             entity.HasOne(d => d.DoctorUser).WithMany(p => p.CourseOfferings)
                 .HasForeignKey(d => d.DoctorUserId)
+                .IsRequired(false)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_CourseOfferings_Doctors");
         });
@@ -264,6 +261,18 @@ public partial class UniWayDbContext : DbContext
 
             entity.Property(e => e.FacultyStudentUserId).HasColumnName("FacultyStudentUserID");
             entity.Property(e => e.OfferingId).HasColumnName("OfferingID");
+            entity.Property(e => e.Oral).HasColumnType("decimal(6, 2)");
+            entity.Property(e => e.Coursework).HasColumnType("decimal(6, 2)");
+            entity.Property(e => e.Final).HasColumnType("decimal(6, 2)");
+            entity.Property(e => e.Lab).HasColumnType("decimal(6, 2)");
+            entity.Property(e => e.TotalGrade)
+                .HasColumnType("decimal(9, 2)")
+                .HasComputedColumnSql(
+                    "(((isnull([Oral],(0))+isnull([Coursework],(0)))+isnull([Final],(0)))+isnull([Lab],(0)))",
+                    stored: false)
+                .ValueGeneratedOnAddOrUpdate();
+            entity.Property(e => e.UpdatedAt).HasPrecision(0);
+            entity.Property(e => e.GradeLetter).HasMaxLength(5);
 
             entity.HasOne(d => d.FacultyStudentUser).WithMany(p => p.Enrollments)
                 .HasForeignKey(d => d.FacultyStudentUserId)
@@ -272,24 +281,6 @@ public partial class UniWayDbContext : DbContext
             entity.HasOne(d => d.Offering).WithMany(p => p.Enrollments)
                 .HasForeignKey(d => d.OfferingId)
                 .HasConstraintName("FK_Enrollments_CourseOfferings");
-        });
-
-        modelBuilder.Entity<EnrollmentGrade>(entity =>
-        {
-            entity.Property(e => e.EnrollmentGradeId).HasColumnName("EnrollmentGradeID");
-            entity.Property(e => e.FacultyStudentUserId)
-                .HasMaxLength(450)
-                .HasColumnName("FacultyStudentUserID");
-            entity.Property(e => e.GradeLetter).HasMaxLength(5);
-            entity.Property(e => e.OfferingId)
-                .HasMaxLength(450)
-                .HasColumnName("OfferingID");
-            entity.Property(e => e.TotalGrade).HasColumnType("decimal(6, 2)");
-            entity.Property(e => e.UpdatedAt).HasPrecision(0);
-
-            entity.HasOne(d => d.Enrollment).WithMany(p => p.EnrollmentGrades)
-                .HasForeignKey(d => new { d.FacultyStudentUserId, d.OfferingId })
-                .HasConstraintName("FK_EnrollmentGrades_Enrollments");
         });
 
         modelBuilder.Entity<FacultyStudent>(entity =>
@@ -400,6 +391,7 @@ public partial class UniWayDbContext : DbContext
             entity.Property(e => e.TrackingCode).HasMaxLength(100);
             entity.Property(e => e.TypeName).HasMaxLength(100);
             entity.Property(e => e.UpdatedAt).HasPrecision(0);
+            entity.Property(e => e.Price).HasColumnType("decimal(10, 2)");
         });
 
         modelBuilder.Entity<RequestDocument>(entity =>
@@ -452,7 +444,6 @@ public partial class UniWayDbContext : DbContext
             entity.Property(e => e.ManagedByAdminId)
                 .HasMaxLength(450)
                 .HasColumnName("ManagedByAdminID");
-            entity.Property(e => e.Price).HasColumnType("decimal(10, 2)");
             entity.Property(e => e.Type).HasMaxLength(100);
 
             entity.HasOne(d => d.ManagedByAdmin).WithMany(p => p.RequiredDocuments)
@@ -528,6 +519,9 @@ public partial class UniWayDbContext : DbContext
             entity.Property(e => e.Email).HasMaxLength(256);
             entity.Property(e => e.FullName).HasMaxLength(200);
             entity.Property(e => e.Gender).HasMaxLength(20);
+            entity.Property(e => e.IsActive)
+                .HasColumnName("IsActive")
+                .HasDefaultValue(true);
             entity.Property(e => e.NationalId)
                 .HasMaxLength(30)
                 .HasColumnName("NationalID");
@@ -552,6 +546,48 @@ public partial class UniWayDbContext : DbContext
                         j.IndexerProperty<string>("UserId").HasColumnName("UserID");
                         j.IndexerProperty<string>("NotificationId").HasColumnName("NotificationID");
                     });
+        });
+
+        modelBuilder.Entity<RefreshToken>(entity =>
+        {
+            entity.ToTable("RefreshTokens");
+
+            entity.HasKey(e => e.TokenId);
+
+            entity.HasIndex(e => e.TokenHash, "UQ_RefreshTokens_TokenHash").IsUnique();
+            entity.HasIndex(e => e.UserId, "IX_RefreshTokens_UserID");
+
+            entity.Property(e => e.TokenId)
+                .HasColumnName("TokenID")
+                .ValueGeneratedNever();
+            entity.Property(e => e.UserId)
+                .HasMaxLength(450)
+                .HasColumnName("UserID")
+                .IsRequired();
+            entity.Property(e => e.TokenHash)
+                .HasMaxLength(128)
+                .HasColumnName("TokenHash")
+                .IsRequired();
+            entity.Property(e => e.CreatedAtUtc)
+                .HasPrecision(0)
+                .HasColumnName("CreatedAt");
+            entity.Property(e => e.ExpiresAtUtc)
+                .HasPrecision(0)
+                .HasColumnName("ExpiresAt");
+            entity.Property(e => e.RevokedAtUtc)
+                .HasPrecision(0)
+                .HasColumnName("RevokedAt");
+            entity.Property(e => e.ReplacedByTokenId)
+                .HasColumnName("ReplacedByTokenID");
+            entity.Property(e => e.RowVersion)
+                .IsRowVersion()
+                .HasColumnName("RowVersion");
+
+            entity.HasOne<User>()
+                .WithMany()
+                .HasForeignKey(d => d.UserId)
+                .OnDelete(DeleteBehavior.Cascade)
+                .HasConstraintName("FK_RefreshTokens_Users");
         });
 
         OnModelCreatingPartial(modelBuilder);
