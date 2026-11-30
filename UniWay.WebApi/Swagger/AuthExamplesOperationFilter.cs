@@ -22,7 +22,7 @@ public sealed class AuthExamplesOperationFilter : IOperationFilter
                 operation.Description = "Returns a 15-minute access token and a 30-day refresh token. The role is read from the database, never from the request.";
                 operation.Security = new List<OpenApiSecurityRequirement>();
                 SetRequestBody(operation, """
-                    {"username": "student1", "password": "<development password>"}
+                    {"loginIdentifier": "student01", "password": "<development password>"}
                     """);
                 SetResponseExample(operation, TokenExample());
                 break;
