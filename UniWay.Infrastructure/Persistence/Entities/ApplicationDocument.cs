@@ -15,6 +15,8 @@ public partial class ApplicationDocument
 
     public string? ReviewStatus { get; set; }
 
+    public string? RejectionReason { get; set; }
+
     public string DocumentType { get; set; } = null!;
 
     public virtual ApplicantApplication Application { get; set; } = null!;

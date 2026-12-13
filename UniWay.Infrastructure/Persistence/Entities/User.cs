@@ -11,9 +11,9 @@ public partial class User
 
     public DateOnly? DateOfBirth { get; set; }
 
-    public string PasswordHash { get; set; } = null!;
+    public string? PasswordHash { get; set; }
 
-    public string Email { get; set; } = null!;
+    public string? Email { get; set; }
 
     public string Role { get; set; } = null!;
 
@@ -25,7 +25,7 @@ public partial class User
 
     public string? NationalId { get; set; }
 
-    public string Username { get; set; } = null!;
+    public string? Username { get; set; }
 
     public string? Gender { get; set; }
 

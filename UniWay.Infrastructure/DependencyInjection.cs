@@ -2,8 +2,17 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using UniWay.Application.Common.Interfaces;
+using UniWay.Application.Features.Academic.AcademicRecords.Interfaces;
+using UniWay.Application.Features.Academic.AcademicRecords.Services;
+using UniWay.Application.Features.Admissions.Applications.Interfaces;
+using UniWay.Application.Features.Admissions.Applications.Services;
+using UniWay.Application.Features.Admissions.Tracking.Interfaces;
+using UniWay.Application.Features.Admissions.Tracking.Services;
 using UniWay.Application.Features.Authentication.Interfaces;
 using UniWay.Application.Features.Authentication.Services;
+using UniWay.Application.Features.Users.Interfaces;
+using UniWay.Application.Features.Users.Services;
+using UniWay.Infrastructure.FileStorage;
 using UniWay.Infrastructure.Identity;
 using UniWay.Infrastructure.Persistence.Context;
 using UniWay.Infrastructure.Persistence.Repositories;
@@ -27,12 +36,25 @@ public static class DependencyInjection
 
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
         services.Configure<RefreshTokenOptions>(configuration.GetSection(RefreshTokenOptions.SectionName));
+        services.Configure<AcademicRecordStorageOptions>(configuration.GetSection(AcademicRecordStorageOptions.SectionName));
+        services.Configure<AdmissionDocumentStorageOptions>(configuration.GetSection(AdmissionDocumentStorageOptions.SectionName));
 
         services.AddScoped<IUserAccountRepository, UserAccountRepository>();
+        services.AddScoped<IUserProfileRepository, UserProfileRepository>();
+        services.AddScoped<IAdminUsersRepository, AdminUsersRepository>();
+        services.AddScoped<IAcademicRecordRepository, AcademicRecordRepository>();
+        services.AddScoped<IAdmissionApplicationRepository, AdmissionApplicationRepository>();
+        services.AddSingleton<IAcademicRecordFileStorage, LocalAcademicRecordFileStorage>();
+        services.AddSingleton<IAdmissionDocumentFileStorage, LocalAdmissionDocumentFileStorage>();
         services.AddScoped<IPasswordHashService, PasswordHashService>();
         services.AddScoped<IJwtTokenService, JwtTokenService>();
         services.AddScoped<IRefreshTokenService, RefreshTokenService>();
         services.AddScoped<IAuthenticationService, AuthenticationService>();
+        services.AddScoped<IUserProfileService, UserProfileService>();
+        services.AddScoped<IAdminUsersService, AdminUsersService>();
+        services.AddScoped<IAcademicRecordService, AcademicRecordService>();
+        services.AddScoped<IAdmissionApplicationService, AdmissionApplicationService>();
+        services.AddScoped<IApplicationTrackingService, ApplicationTrackingService>();
         services.AddScoped<IDevAccountSeeder, DevAccountSeeder>();
 
         return services;

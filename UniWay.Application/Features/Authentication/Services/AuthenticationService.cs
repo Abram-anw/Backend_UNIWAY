@@ -49,7 +49,8 @@ public sealed class AuthenticationService : IAuthenticationService
                 "This account is disabled.");
         }
 
-        if (!_passwordHashService.VerifyPassword(account.PasswordHash, request.Password))
+        if (string.IsNullOrWhiteSpace(account.PasswordHash) ||
+            !_passwordHashService.VerifyPassword(account.PasswordHash, request.Password))
         {
             return OperationResult<LoginResponse>.Failure(
                 AuthErrorCodes.InvalidCredentials,
@@ -211,9 +212,9 @@ public sealed class AuthenticationService : IAuthenticationService
     private static CurrentUserDto ToDto(UserAccountInfo account) => new()
     {
         UserId = account.UserId,
-        Username = account.Username,
+        Username = account.Username ?? string.Empty,
         FullName = account.FullName,
-        Email = account.Email,
+        Email = account.Email ?? string.Empty,
         Role = account.Role,
         IsActive = account.IsActive
     };

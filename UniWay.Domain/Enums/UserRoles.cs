@@ -13,6 +13,12 @@ public static class UserRoles
     public const string Control = "control";
     public const string Admin = "admin";
 
+    /// <summary>
+    /// Non-login role for high-school admission applicants. Intentionally excluded from
+    /// KnownRoles so authentication endpoints never issue tokens to applicant_student records.
+    /// </summary>
+    public const string ApplicantStudent = "applicant_student";
+
     private static readonly HashSet<string> KnownRoles = new(StringComparer.OrdinalIgnoreCase)
     {
         Student,

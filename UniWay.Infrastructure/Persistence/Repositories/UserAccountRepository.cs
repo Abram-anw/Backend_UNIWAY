@@ -20,8 +20,8 @@ public sealed class UserAccountRepository : IUserAccountRepository
 
     public Task<UserAccountInfo?> FindByLoginIdentifierAsync(string loginIdentifier, CancellationToken cancellationToken = default)
         => Project(_db.Users.AsNoTracking().Where(u =>
-                EF.Functions.Collate(u.Username, "Latin1_General_100_CI_AS") == loginIdentifier
-                || EF.Functions.Collate(u.Email, "Latin1_General_100_CI_AS") == loginIdentifier))
+                (u.Username != null && EF.Functions.Collate(u.Username, "Latin1_General_100_CI_AS") == loginIdentifier)
+                || (u.Email != null && EF.Functions.Collate(u.Email, "Latin1_General_100_CI_AS") == loginIdentifier)))
             .Take(1)
             .SingleOrDefaultAsync(cancellationToken);
 

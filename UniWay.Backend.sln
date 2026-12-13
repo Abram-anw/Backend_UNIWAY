@@ -11,6 +11,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UniWay.Infrastructure", "Un
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UniWay.WebApi", "UniWay.WebApi\UniWay.WebApi.csproj", "{CECCBEF5-BA41-46C7-AEDA-D5AB863F8D33}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UniWay.Tests", "UniWay.Tests\UniWay.Tests.csproj", "{A8628AEA-01CE-40A2-A714-28E08982F431}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -69,6 +71,18 @@ Global
 		{CECCBEF5-BA41-46C7-AEDA-D5AB863F8D33}.Release|x64.Build.0 = Release|Any CPU
 		{CECCBEF5-BA41-46C7-AEDA-D5AB863F8D33}.Release|x86.ActiveCfg = Release|Any CPU
 		{CECCBEF5-BA41-46C7-AEDA-D5AB863F8D33}.Release|x86.Build.0 = Release|Any CPU
+		{A8628AEA-01CE-40A2-A714-28E08982F431}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A8628AEA-01CE-40A2-A714-28E08982F431}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A8628AEA-01CE-40A2-A714-28E08982F431}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{A8628AEA-01CE-40A2-A714-28E08982F431}.Debug|x64.Build.0 = Debug|Any CPU
+		{A8628AEA-01CE-40A2-A714-28E08982F431}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{A8628AEA-01CE-40A2-A714-28E08982F431}.Debug|x86.Build.0 = Debug|Any CPU
+		{A8628AEA-01CE-40A2-A714-28E08982F431}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A8628AEA-01CE-40A2-A714-28E08982F431}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A8628AEA-01CE-40A2-A714-28E08982F431}.Release|x64.ActiveCfg = Release|Any CPU
+		{A8628AEA-01CE-40A2-A714-28E08982F431}.Release|x64.Build.0 = Release|Any CPU
+		{A8628AEA-01CE-40A2-A714-28E08982F431}.Release|x86.ActiveCfg = Release|Any CPU
+		{A8628AEA-01CE-40A2-A714-28E08982F431}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -7,6 +7,8 @@ public partial class Doctor
 {
     public string DoctorUserId { get; set; } = null!;
 
+    public string DoctorCode { get; set; } = null!;
+
     public bool IsAdvisor { get; set; }
 
     public string? Specialization { get; set; }

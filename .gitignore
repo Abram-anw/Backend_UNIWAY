@@ -78,3 +78,6 @@ $RECYCLE.BIN/
 
 # Node (if front-end tooling is added later)
 node_modules/
+
+# Uploaded runtime files
+uploads/

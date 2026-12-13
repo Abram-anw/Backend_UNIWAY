@@ -144,6 +144,12 @@ namespace UniWay.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(450)")
                         .HasColumnName("ApplicationID");
 
+                    b.Property<string>("ApplicantUserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)")
+                        .HasColumnName("ApplicantUserID");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -161,6 +167,9 @@ namespace UniWay.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.HasKey("ApplicationId");
+
+                    b.HasIndex(new[] { "ApplicantUserId" }, "UQ_ApplicantApplications_ApplicantUserID")
+                        .IsUnique();
 
                     b.HasIndex(new[] { "TrackingCode" }, "UQ_ApplicantApplications_TrackingCode")
                         .IsUnique();
@@ -191,6 +200,10 @@ namespace UniWay.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(2048)")
                         .HasColumnName("FileURL");
 
+                    b.Property<string>("RejectionReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
                     b.Property<string>("ReviewStatus")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
@@ -203,7 +216,7 @@ namespace UniWay.Infrastructure.Persistence.Migrations
 
                     b.HasKey("ApplicationDocumentId");
 
-                    b.HasIndex("ApplicationId");
+                    b.HasIndex(new[] { "ApplicationId" }, "IX_ApplicationDocuments_ApplicationID");
 
                     b.ToTable("ApplicationDocuments");
                 });
@@ -227,6 +240,9 @@ namespace UniWay.Infrastructure.Persistence.Migrations
                     b.HasIndex("ApplicantUserId");
 
                     b.HasIndex("ReviewerUserId");
+
+                    b.HasIndex(new[] { "ApplicationId" }, "UQ_ApplicationReviews_ApplicationID")
+                        .IsUnique();
 
                     b.ToTable("ApplicationReviews");
                 });
@@ -359,6 +375,11 @@ namespace UniWay.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(450)")
                         .HasColumnName("DoctorUserID");
 
+                    b.Property<string>("DoctorCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<bool>("IsAdvisor")
                         .HasColumnType("bit");
 
@@ -367,6 +388,9 @@ namespace UniWay.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(150)");
 
                     b.HasKey("DoctorUserId");
+
+                    b.HasIndex(new[] { "DoctorCode" }, "UQ_Doctors_DoctorCode")
+                        .IsUnique();
 
                     b.ToTable("Doctors");
                 });
@@ -418,6 +442,10 @@ namespace UniWay.Infrastructure.Persistence.Migrations
                     b.Property<string>("FacultyStudentUserId")
                         .HasColumnType("nvarchar(450)")
                         .HasColumnName("FacultyStudentUserID");
+
+                    b.Property<string>("AcademicRecordPath")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<DateOnly?>("AdmissionDate")
                         .HasColumnType("date");
@@ -820,7 +848,6 @@ namespace UniWay.Infrastructure.Persistence.Migrations
                         .HasColumnType("date");
 
                     b.Property<string>("Email")
-                        .IsRequired()
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
@@ -845,7 +872,6 @@ namespace UniWay.Infrastructure.Persistence.Migrations
                         .HasColumnName("NationalID");
 
                     b.Property<string>("PasswordHash")
-                        .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
@@ -859,21 +885,22 @@ namespace UniWay.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("Username")
-                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
                     b.HasKey("UserId");
 
                     b.HasIndex(new[] { "Email" }, "UQ_Users_Email")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[Email] IS NOT NULL");
 
                     b.HasIndex(new[] { "NationalId" }, "UQ_Users_NationalID")
                         .IsUnique()
                         .HasFilter("[NationalID] IS NOT NULL");
 
                     b.HasIndex(new[] { "Username" }, "UQ_Users_Username")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[Username] IS NOT NULL");
 
                     b.ToTable("Users");
                 });
@@ -936,6 +963,18 @@ namespace UniWay.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("FK_Applicants_Students");
+
+                    b.Navigation("ApplicantUser");
+                });
+
+            modelBuilder.Entity("UniWay.Infrastructure.Persistence.Entities.ApplicantApplication", b =>
+                {
+                    b.HasOne("UniWay.Infrastructure.Persistence.Entities.Applicant", "ApplicantUser")
+                        .WithOne("ApplicantApplication")
+                        .HasForeignKey("UniWay.Infrastructure.Persistence.Entities.ApplicantApplication", "ApplicantUserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_ApplicantApplications_Applicants");
 
                     b.Navigation("ApplicantUser");
                 });
@@ -1246,6 +1285,8 @@ namespace UniWay.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("UniWay.Infrastructure.Persistence.Entities.Applicant", b =>
                 {
+                    b.Navigation("ApplicantApplication");
+
                     b.Navigation("ApplicationReviews");
                 });
 

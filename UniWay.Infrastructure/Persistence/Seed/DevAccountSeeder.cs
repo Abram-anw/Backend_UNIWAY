@@ -29,8 +29,8 @@ public sealed class DevAccountSeeder : IDevAccountSeeder
         new("admin01", "admin01@uniway.test", "UNIWAY Dev Admin", UserRoles.Admin, DevProfile.Admin),
         new("student01", "student01@uniway.test", "UNIWAY Dev Student", UserRoles.Student, DevProfile.Student),
         new("affairs01", "affairs01@uniway.test", "UNIWAY Dev Affairs", UserRoles.Affairs, DevProfile.Affairs),
-        new("doctor01", "doctor01@uniway.test", "UNIWAY Dev Doctor", UserRoles.Doctor, DevProfile.Doctor),
-        new("doctoradmin01", "doctoradmin01@uniway.test", "UNIWAY Dev Doctor Admin", UserRoles.DoctorAdmin, DevProfile.None),
+        new("doctor01", "doctor01@uniway.test", "UNIWAY Dev Doctor", UserRoles.Doctor, DevProfile.Doctor, "DOC-DEV-001"),
+        new("doctoradmin01", "doctoradmin01@uniway.test", "UNIWAY Dev Doctor Admin", UserRoles.DoctorAdmin, DevProfile.Doctor, "DOC-DEV-002"),
         new("control01", "control01@uniway.test", "UNIWAY Dev Control", UserRoles.Control, DevProfile.None)
     };
 
@@ -121,12 +121,26 @@ public sealed class DevAccountSeeder : IDevAccountSeeder
                         spec.Username);
                     break;
                 case DevProfile.Doctor:
-                    _db.Doctors.Add(new Doctor
+                    var doctorCode = spec.DoctorCode ?? $"DOC-DEV-{i + 1:D3}";
+                    var doctorCodeTaken = await _db.Doctors
+                        .AnyAsync(d => d.DoctorCode == doctorCode, cancellationToken);
+                    if (!doctorCodeTaken)
                     {
-                        DoctorUserId = user.UserId,
-                        IsAdvisor = false,
-                        Specialization = "General Medicine"
-                    });
+                        _db.Doctors.Add(new Doctor
+                        {
+                            DoctorUserId = user.UserId,
+                            DoctorCode = doctorCode,
+                            IsAdvisor = false,
+                            Specialization = "General Medicine"
+                        });
+                    }
+                    else
+                    {
+                        _logger.LogWarning(
+                            "Dev doctor code {DoctorCode} is already in use; doctor user {Username} created without a profile.",
+                            doctorCode,
+                            spec.Username);
+                    }
                     break;
             }
 
@@ -157,5 +171,6 @@ public sealed class DevAccountSeeder : IDevAccountSeeder
         string Email,
         string FullName,
         string Role,
-        DevProfile Profile);
+        DevProfile Profile,
+        string? DoctorCode = null);
 }

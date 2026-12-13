@@ -4,8 +4,10 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using UniWay.Application.Features.Authentication.Interfaces;
+using UniWay.Domain.Enums;
 using UniWay.Infrastructure;
 using UniWay.Infrastructure.Identity;
+using UniWay.WebApi.Extensions;
 using UniWay.WebApi.Middleware;
 using UniWay.WebApi.Swagger;
 
@@ -49,7 +51,39 @@ builder.Services
         };
     });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy(AuthorizationPolicies.StaffProfileAccess, policy =>
+        policy.RequireAuthenticatedUser()
+              .RequireRole(
+                  UserRoles.Doctor,
+                  UserRoles.DoctorAdmin,
+                  UserRoles.Affairs,
+                  UserRoles.Admin));
+
+    options.AddPolicy(AuthorizationPolicies.AdminOnly, policy =>
+        policy.RequireAuthenticatedUser()
+              .RequireRole(UserRoles.Admin));
+
+    options.AddPolicy(AuthorizationPolicies.DoctorAdminOnly, policy =>
+        policy.RequireAuthenticatedUser()
+              .RequireRole(UserRoles.DoctorAdmin));
+
+    options.AddPolicy(AuthorizationPolicies.StudentOnly, policy =>
+        policy.RequireAuthenticatedUser()
+              .RequireRole(UserRoles.Student));
+
+    options.AddPolicy(AuthorizationPolicies.AffairsOnly, policy =>
+        policy.RequireAuthenticatedUser()
+              .RequireRole(UserRoles.Affairs));
+
+    options.AddPolicy(AuthorizationPolicies.AcademicRecordStaffDownload, policy =>
+        policy.RequireAuthenticatedUser()
+              .RequireRole(
+                  UserRoles.DoctorAdmin,
+                  UserRoles.Affairs,
+                  UserRoles.Admin));
+});
 
 // --- Swagger with Bearer support -------------------------------------------
 builder.Services.AddSwaggerGen(options =>
@@ -118,3 +152,5 @@ if (app.Environment.IsDevelopment() && builder.Configuration.GetValue<bool>("See
 }
 
 app.Run();
+
+public partial class Program;

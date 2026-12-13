@@ -13,6 +13,8 @@ public partial class FacultyStudent
 
     public string StudentCode { get; set; } = null!;
 
+    public string? AcademicRecordPath { get; set; }
+
     public virtual ICollection<Discussion> Discussions { get; set; } = new List<Discussion>();
 
     public virtual ICollection<Enrollment> Enrollments { get; set; } = new List<Enrollment>();

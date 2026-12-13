@@ -112,18 +112,30 @@ public partial class UniWayDbContext : DbContext
         {
             entity.HasKey(e => e.ApplicationId);
 
+            entity.HasIndex(e => e.ApplicantUserId, "UQ_ApplicantApplications_ApplicantUserID").IsUnique();
+
             entity.HasIndex(e => e.TrackingCode, "UQ_ApplicantApplications_TrackingCode").IsUnique();
 
             entity.Property(e => e.ApplicationId).HasColumnName("ApplicationID");
+            entity.Property(e => e.ApplicantUserId)
+                .HasMaxLength(450)
+                .HasColumnName("ApplicantUserID");
             entity.Property(e => e.Status).HasMaxLength(50);
             entity.Property(e => e.SubmittedAt)
                 .HasPrecision(0)
                 .HasDefaultValueSql("(sysutcdatetime())", "DF_ApplicantApplications_SubmittedAt");
             entity.Property(e => e.TrackingCode).HasMaxLength(100);
+
+            entity.HasOne(d => d.ApplicantUser).WithOne(p => p.ApplicantApplication)
+                .HasForeignKey<ApplicantApplication>(d => d.ApplicantUserId)
+                .OnDelete(DeleteBehavior.NoAction)
+                .HasConstraintName("FK_ApplicantApplications_Applicants");
         });
 
         modelBuilder.Entity<ApplicationDocument>(entity =>
         {
+            entity.HasIndex(e => e.ApplicationId, "IX_ApplicationDocuments_ApplicationID");
+
             entity.Property(e => e.ApplicationDocumentId).HasColumnName("ApplicationDocumentID");
             entity.Property(e => e.ApplicationId)
                 .HasMaxLength(450)
@@ -132,6 +144,7 @@ public partial class UniWayDbContext : DbContext
             entity.Property(e => e.FileUrl)
                 .HasMaxLength(2048)
                 .HasColumnName("FileURL");
+            entity.Property(e => e.RejectionReason).HasMaxLength(1000);
             entity.Property(e => e.ReviewStatus).HasMaxLength(50);
             entity.Property(e => e.UploadedAt)
                 .HasPrecision(0)
@@ -145,6 +158,8 @@ public partial class UniWayDbContext : DbContext
         modelBuilder.Entity<ApplicationReview>(entity =>
         {
             entity.HasKey(e => new { e.ApplicationId, e.ApplicantUserId, e.ReviewerUserId });
+
+            entity.HasIndex(e => e.ApplicationId, "UQ_ApplicationReviews_ApplicationID").IsUnique();
 
             entity.Property(e => e.ApplicationId).HasColumnName("ApplicationID");
             entity.Property(e => e.ApplicantUserId).HasColumnName("ApplicantUserID");
@@ -247,7 +262,10 @@ public partial class UniWayDbContext : DbContext
         {
             entity.HasKey(e => e.DoctorUserId);
 
+            entity.HasIndex(e => e.DoctorCode, "UQ_Doctors_DoctorCode").IsUnique();
+
             entity.Property(e => e.DoctorUserId).HasColumnName("DoctorUserID");
+            entity.Property(e => e.DoctorCode).HasMaxLength(50);
             entity.Property(e => e.Specialization).HasMaxLength(150);
 
             entity.HasOne(d => d.DoctorUser).WithOne(p => p.Doctor)
@@ -292,6 +310,7 @@ public partial class UniWayDbContext : DbContext
             entity.Property(e => e.FacultyStudentUserId).HasColumnName("FacultyStudentUserID");
             entity.Property(e => e.StudentAcademic).HasMaxLength(150);
             entity.Property(e => e.StudentCode).HasMaxLength(50);
+            entity.Property(e => e.AcademicRecordPath).HasMaxLength(500);
 
             entity.HasOne(d => d.FacultyStudentUser).WithOne(p => p.FacultyStudent)
                 .HasForeignKey<FacultyStudent>(d => d.FacultyStudentUserId)
@@ -505,11 +524,15 @@ public partial class UniWayDbContext : DbContext
 
         modelBuilder.Entity<User>(entity =>
         {
-            entity.HasIndex(e => e.Email, "UQ_Users_Email").IsUnique();
+            entity.HasIndex(e => e.Email, "UQ_Users_Email")
+                .IsUnique()
+                .HasFilter("[Email] IS NOT NULL");
 
             entity.HasIndex(e => e.NationalId, "UQ_Users_NationalID").IsUnique();
 
-            entity.HasIndex(e => e.Username, "UQ_Users_Username").IsUnique();
+            entity.HasIndex(e => e.Username, "UQ_Users_Username")
+                .IsUnique()
+                .HasFilter("[Username] IS NOT NULL");
 
             entity.Property(e => e.UserId).HasColumnName("UserID");
             entity.Property(e => e.Address).HasMaxLength(500);
