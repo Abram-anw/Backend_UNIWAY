@@ -16,6 +16,34 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 
+// --- CORS for Web Dashboard integration -------------------------------------
+const string webDashboardCorsPolicy = "UniWayWebCors";
+var configuredCorsOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>() ?? Array.Empty<string>();
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(webDashboardCorsPolicy, policy =>
+    {
+        if (configuredCorsOrigins.Length > 0)
+        {
+            policy.WithOrigins(configuredCorsOrigins);
+        }
+        else if (builder.Environment.IsDevelopment())
+        {
+            policy.SetIsOriginAllowed(origin =>
+                Uri.TryCreate(origin, UriKind.Absolute, out var uri) &&
+                (uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase) ||
+                 uri.Host.Equals("127.0.0.1", StringComparison.OrdinalIgnoreCase)));
+        }
+
+        policy.AllowAnyHeader()
+              .AllowAnyMethod()
+              .WithExposedHeaders("X-Document-Version", "ETag", "Content-Disposition");
+    });
+});
+
 // Existing Infrastructure DI extension: DbContext, options and all auth services.
 // There is no second AddDbContext registration anywhere.
 builder.Services.AddInfrastructure(builder.Configuration);
@@ -129,7 +157,12 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-app.UseHttpsRedirection();
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
+
+app.UseCors(webDashboardCorsPolicy);
 
 // Authentication must run before authorization.
 app.UseAuthentication();
